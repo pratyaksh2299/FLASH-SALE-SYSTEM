@@ -3,7 +3,7 @@ version: "3.9"
 services:
   # ----Database Service----
   postgres:
-    image: bitnami/postgresql:18.3
+    image: bitnami/postgresql:latest
     environment:
       POSTGRESQL_USERNAME: flashsale
       POSTGRESQL_PASSWORD: flashsale
@@ -31,14 +31,14 @@ services:
 
 # -----KAFKA (message broker) ----
   zookeeper:
-    image: bitnami/zookeeper:3.8.0
+    image:  bitnamilegacy/zookeeper:3.9.3-debian-12-r22
     environment:
-      allow_anonymous_login:"true"
+      allow_anonymous_login: "true"
     ports:
       - "2181:2181"
 
   kafka:
-    image: bitnami/kafka:3.4
+    image:  bitnamilegacy/kafka:3.3.2-debian-11-r11p
     ports:
       - "9092:9092"
     environment:
