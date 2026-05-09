@@ -1,6 +1,7 @@
 from sqlalchemy import Column, ForeignKey, Integer, String, Boolean, DateTime, Enum
 from sqlalchemy.sql import func
-from database import Base
+from sqlalchemy.orm import relationship
+from ..shared.database import Base
 import enum
  
 class UserRole(str, enum.Enum):
@@ -21,6 +22,17 @@ class User(Base):
     created_at     = Column(DateTime, server_default=func.now())
     last_login     = Column(DateTime, nullable=True)
  
+    #ORM relationship: User has MANY RefreshTokens
+    # cascade="all, delete-orphan" → delete user → all tokens deleted
+    # passive_deletes=True → let DB handle the CASCADE (via FK)
+
+    refresh_tokens = relationship(
+            "RefreshToken",
+            back_populates="user",
+            cascade="all, delete-orphan",
+            passive_deletes=True,
+        )
+
 class RefreshToken(Base):
     __tablename__ = "refresh_tokens"
     # We store refresh tokens in DB so we can invalidate them

@@ -58,6 +58,23 @@ def create_access_token(user_id:int,username:str,role:str) ->str:
     return jwt.encode(payload,SECRET_KEY,algorithm=ALGORITHM)
 
 
+def create_refresh_token(user_id:int) -> str:
+    """
+    Long-lived token (7 days).
+    Store securely. Use ONLY to get new access tokens.
+    Never use for API calls — only for /auth/refresh.
+ 
+    Minimal payload — just user_id and type.
+    """
+    expire = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
+    payload = {
+        "sub": str(user_id),
+        "exp": expire,
+        "iat" : datetime.now(timezone.utc),
+        "type": "refresh"
+    }
+    return jwt.encode(payload,SECRET_KEY,algorithm=ALGORITHM) 
+
 def decode_token(token:str) -> Optional[dict]:
     """
     Decodes and verifies the JWT token.
