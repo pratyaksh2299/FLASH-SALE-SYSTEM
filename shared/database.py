@@ -24,7 +24,7 @@ read_engine = create_async_engine(
     echo=False,
 )
 
-
+# This file sets up the database connection and session management.
 AsyncSessionLocal = sessionmaker(
     engine,class_=AsyncSession,expire_on_commit=False
 )

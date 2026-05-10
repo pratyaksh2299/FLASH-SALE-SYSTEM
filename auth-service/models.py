@@ -1,7 +1,7 @@
 from sqlalchemy import Column, ForeignKey, Integer, String, Boolean, DateTime, Enum
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
-from ..shared.database import Base
+from shared.database import Base
 import enum
  
 class UserRole(str, enum.Enum):
@@ -44,3 +44,4 @@ class RefreshToken(Base):
     expires_at = Column(DateTime, nullable=False)
     revoked    = Column(Boolean, default=False)
     created_at = Column(DateTime, server_default=func.now())
+    user       = relationship("User", back_populates="refresh_tokens")

@@ -2,11 +2,13 @@
 services:
  # ----Auth Service----
   auth-service:
-    build: ./auth-service
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
     ports:
       - "8004:8000"
     environment:
-      POSTGRES_URL: postgresql+asyncpg://flashuser:flashpass@postgres:5432/flashsale
+      POSTGRES_URL: postgresql+asyncpg://flashsale:flashsale@postgres:5432/flashsale
       SECRET_KEY: fdgkljdfkgjdfklgjdleoiertjueriosclzdxvm
       ALGORITHM: HS256
       ACCESS_TOKEN_EXPIRE_MINUTES: "30"
@@ -15,12 +17,14 @@ services:
       postgres:
         condition: service_healthy
   product-service:
-    build: ./product-service
+    build:
+      context: .
+      dockerfile: product-service/Dockerfile
     ports:
       - "8001:8000"
     environment:
-      POSTGRES_URL: postgresql+asyncpg://flashuser:flashpass@postgres:5432/flashsale
-      POSTGRES_READ_URL: postgresql+asyncpg://flashuser:flashpass@postgres-replica:5432/flashsale
+      POSTGRES_URL: postgresql+asyncpg://flashsale:flashsale@postgres:5432/flashsale
+      POSTGRES_READ_URL: postgresql+asyncpg://flashsale:flashsale@postgres-replica:5432/flashsale
       REDIS_URL: redis://redis:6379
       SECRET_KEY: fdgkljdfkgjdfklgjdleoiertjueriosclzdxvm
       ALGORITHM: HS256
@@ -32,9 +36,11 @@ services:
   
   # ---- ORDER SERVICE (3 replicas behind nginx) ----
   order-service:
-    build: ./order-service
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
     environment:
-      POSTGRES_URL: postgresql+asyncpg://flashuser:flashpass@postgres:5432/flashsale
+      POSTGRES_URL: postgresql+asyncpg://flashsale:flashsale@postgres:5432/flashsale
       REDIS_URL: redis://redis:6379
       KAFKA_BOOTSTRAP: kafka:9092
       SECRET_KEY: fdgkljdfkgjdfklgjdleoiertjueriosclzdxvm
@@ -51,11 +57,13 @@ services:
  
   # ---- NOTIFICATION SERVICE ----
   notification-service:
-    build: ./notification-service
+    build:
+      context: .
+      dockerfile: notification-service/Dockerfile
     ports:
       - "8003:8000"
     environment:
-      POSTGRES_URL: postgresql+asyncpg://flashuser:flashpass@postgres:5432/flashsale
+      POSTGRES_URL: postgresql+asyncpg://flashsale:flashsale@postgres:5432/flashsale
       KAFKA_BOOTSTRAP: kafka:9092
       SECRET_KEY: fdgkljdfkgjdfklgjdleoiertjueriosclzdxvm
       ALGORITHM: HS256
@@ -78,8 +86,8 @@ services:
   postgres:
     image: bitnami/postgresql:latest
     environment:
-      POSTGRESQL_USERNAME: flashuser
-      POSTGRESQL_PASSWORD: flashpass
+      POSTGRESQL_USERNAME: flashsale
+      POSTGRESQL_PASSWORD: flashsale
       POSTGRESQL_DATABASE: flashsale
       POSTGRESQL_REPLICATION_MODE: master
       POSTGRESQL_REPLICATION_USER: replicator
@@ -89,7 +97,7 @@ services:
     volumes:
       - pgdata:/bitnami/postgresql
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "flashuser"]
+      test: ["CMD", "pg_isready", "-U", "flashsale"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -98,8 +106,8 @@ services:
   postgres-replica:
     image: bitnami/postgresql:latest
     environment:
-      POSTGRESQL_USERNAME: flashuser
-      POSTGRESQL_PASSWORD: flashpass
+      POSTGRESQL_USERNAME: flashsale
+      POSTGRESQL_PASSWORD: flashsale
       POSTGRESQL_DATABASE: flashsale
       POSTGRESQL_REPLICATION_MODE: slave
       POSTGRESQL_REPLICATION_USER: replicator

@@ -24,7 +24,7 @@ class CurrentUser:
     def is_admin(self) ->bool:
         return self.role == "admin"
     
-def get_current_user(token:str =Depends(oauth2_scheme)):
+async def get_current_user(token:str =Depends(oauth2_scheme)):
     """
     Dependency to get current user from access token.
     Use in any endpoint that needs auth: current_user: CurrentUser = Depends(get_current_user)
@@ -50,3 +50,15 @@ def get_current_user(token:str =Depends(oauth2_scheme)):
     except JWTError:
         raise credientials_exception
 
+
+async def admin_required(current_user:CurrentUser = Depends(get_current_user)):
+    """
+    Dependency to ensure the current user is an admin.
+    Use in any endpoint that requires admin: Depends(admin_required)
+    """
+    if not current_user.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin privileges required"
+        )
+    return current_user

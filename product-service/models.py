@@ -1,6 +1,6 @@
 from  sqlalchemy import Column, Enum,Integer,String,Float,DateTime
 from sqlalchemy.sql import func # Importing necessary components for defining database models and handling timestamps
-from ..shared.database import Base # Importing the Base class from the database module to define our models
+from shared.database import Base # Importing the Base class from the database module to define our models
 
 class Product(Base):
     __tablename__="products"
